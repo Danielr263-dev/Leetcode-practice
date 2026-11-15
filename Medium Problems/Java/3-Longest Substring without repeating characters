@@ -48,3 +48,27 @@ class Solution {
         return maxLen;
     }
 }
+
+/*newest implementation (11/15/26):
+
+    HashSet<Character> window = new HashSet<>();
+        //DS to make sure no dups exist
+        int left = 0, max = 0; 
+        for(int right = 0; right < s.length(); right++) //loop to go through entire string
+        {
+            char c = s.charAt(right);
+            //holding each char as u go through
+            while(window.contains(c)) //duplicate: shrink from left 
+            {
+                window.remove(s.charAt(left));
+                left++;
+            }
+            //right never stops moving, but when duplicate encountered, chars are removed by left++ until no more dups are stored in window. 
+            window.add(c);
+            max = Math.max(max, right - left + 1);
+            //right - left + 1 is window length so no seperate counter needed
+        }
+        return max;
+
+        //review it
+*/
