@@ -1,0 +1,30 @@
+class Solution {
+    public int characterReplacement(String s, int k) {
+        /*for letter replacement, its only worth it if we replace the differing letter with the letter that appears the most, so some sort of tracker is needed */
+        int[] array = new int[26];
+        //stores instances of chars (since we dunno what chars exist might as well make space for the entire alphabet, and alphabet is fixed at 26, so an array replaces a possible hashmap). character - 'A' gives us the idx of where it belongs in the array 
+        int left = 0, maxAppearance = 0, windowLength = 0;
+        //left and right will be the boundaries of the window
+        for(int right = 0; right < s.length(); right++)
+        {
+            char c = s.charAt(right);
+            //stores each char as we move through the string
+            windowLength = right - left + 1;
+            //updates at each iter to always have an accurate size of curr window
+            array[c - 'A']++;//keeps track of how much a char appears by adding the number of apperances within the window, to the idx that belongs to the char (out of the 26 len alphabet the array represents)
+            maxAppearance = Math.max(maxAppearance, array[c-'A']);
+            //checks each insertion to see if that letter is now the max appeared within the window and if so stores it
+            if(windowLength - maxAppearance > k)
+            {
+                //as long as the window is invalid
+                array[s.charAt(left) - 'A']--;
+                left++;
+            }
+            
+        }
+        return s.length() - left;
+        //this is returned because the window never shrinks. so once we've reached the end of the length of s, its just about where left is (length - left) and the result is the longest subsequence
+    }
+}
+
+/*problem logic thinking: sliding window problem the way its a substring. so need a left/right that moves under certain condition. also, since we need to choose when to do operations and keep track of the different kinds of substrings, need to record information. originally thought hashmap to store letters with their counts per window, but we dunno what letters appear and at worst we might have to add 26 letters (26 chars in the alphabet) so instead use int array of len 26 (for the alphabet) and do array[c-'A'] to store the counts in the idx that represents the char. from there need a loop that goes throughout the whoel string, and does array[c-'A']++ to add to the count of whatever letter we come across. we update maxAppearance that holds the letter with the current max count by compareing the spot we just added to, to the maxAppearance. we need to check if the current window is valid via windowLength - maxAppearance > k, with windowLength = right - left + 1. we do this because if windowLength - maxAppearance > k, that means that our current window has done more than k operations and is no longer valid. when this is true, we need to fix the window, and we do so by subtracting from the count of wherever left is array[s.charAt(left) - 'A']--, and increasing left by 1 left++. thus that rebalances the window and we can keep going. at the end, right has achieved the total length of s, and left is in a spot where s.length() - left gives us the max len. this is true, because the # of operations allowed are the # of operations needed to get the right max len, so once we do them, we don't reset them, we just properly resize the window accordingly, leaving left in the perfect spot to give us the right substring max len. */
