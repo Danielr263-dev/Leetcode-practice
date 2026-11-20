@@ -1,0 +1,35 @@
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+        if(s1.length() > s2.length()) return false;
+        //s2 has to contain permutation of s1, so if s1 > s2, not valid to even consider, hence false
+
+        int[] array = new int[26];
+        for(char c: s1.toCharArray()) array[c - 'a']++;
+
+        //number of slots currently nonzero
+        int nonZero = 0;
+        for(int a: array) if (a != 0) nonZero++;
+
+        int left = 0;
+        for(int right = 0; right < s2.length(); right++)
+        {
+            //char enters window
+            int in = s2.charAt(right) - 'a';
+            if(array[in] == 0) nonZero++; 
+            array[in]--;
+            if(array[in] == 0) nonZero--;
+
+            if(right - left + 1 > s1.length())
+            {
+                int out = s2.charAt(left) - 'a';
+                if(array[out] == 0) nonZero++;
+                array[out]++;
+                if(array[out] == 0) nonZero--;
+                left++;
+            }
+            if(nonZero == 0) return true;
+        }
+        return false;
+    }
+}
+/*problem logic thinking: Plan is to slide a window of size s1 across s2 and ask at each position "do the letter counts match". s1 has to be the reference permutation found in s2, so if s1 > s2, not valid to even look. we then use a array of int 26 to match each character to its place in the alphabet (array) and add +1 every time it appears in s1. only letters in s1 will have positive numbers, everything else in the array will be 0. we then count how many idx's are not 0. goal is to get that number to 0, because if thats possible, then the permutation exists within s2. we setup left and right like a regular sliding window problem. when a character enters the window, we check 3 cases. for the idx coming in, if its 0, it stays 0, and we add to nonzero. regardless we subtract from its idx. otherwise, if after that subtract its 0, we subtract from nonzero. REVIEW */
