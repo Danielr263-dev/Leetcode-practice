@@ -1,0 +1,27 @@
+class Solution {
+    public int maxFrequency(int[] nums, int k) {
+        Arrays.sort(nums);//sort array from getgo
+        int left = 0, max = 0;
+        long windowSum = 0;//going to keep count of total sum within the window
+
+        //since this problem has k operations, think of k as cost. if we want max possible frequency, what is the result of that, compared to what we currently have, and can we change it to what we want, within k operations */
+
+        for(int right = 0; right < nums.length; right++)
+        {
+            long target = nums[right];//using long so target * window size doesn't overflow int. as right moves, we want to compare what's on the left, and see if we can turn it into whats on the right, within k operations
+            windowSum += target;//include new rightmost element in windowSUm
+
+            //desired sum minus actual sum gives total increments needed
+            while(target * (right - left + 1) - windowSum > k)
+            {
+                //target * (right-left+1) gives us desired outcome in total sum
+                //the while loop condition says, if the current window as it is, cannot be turned into the desiered window within k operations, then subtract leftmost value from windowSum, and move left. otherwise, we can do that, re calculate current frequency and compare that to the max
+                windowSum -= nums[left];//drop value that costs the most to raise
+                left++;//move boundary and recheck smaller window
+            }
+            int frequency = right - left + 1;//every value in this window can become a target
+            max = Math.max(max, frequency);//ieep best frequency across all targets
+        }
+        return max;
+    }
+}
