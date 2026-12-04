@@ -1,0 +1,55 @@
+/*Problem description: Find the lowest common ancestor LCA of two nodes
+p and q in a binary tree, with an important twiest: either
+p or q might not exist in the tree
+Key Requirements: 
+Given a binary tree with root node and two target nodes p and q. 
+find the lowest node that has both p and q as decendants.
+if either p or q doesn't exist in the tree, return null.
+all node values in the tree are unique.
+a node can be a descendant of itself. 
+
+Examples:
+1) root = [3,5,1,6,2,0,8,null,null,7,4] p = 5, q = 1. output 3.
+2) same as 1, but p = 5, q = 4. output 5.
+3) same as 1, but p = 5, q = 10. output null.*/
+
+/*thinking about how to go about it:  */
+
+class Solution{
+    private TreeNode lca;
+
+    public TreeNode lowestCommonAncestor(TreeNode root, Treenode p, TreeNode q)
+    {
+        lca = null;
+        containsTarget(root, p, q);
+        return lca;
+    }
+
+    private boolean containsTarget(TreeNode node, Treenode p, TreeNode q)
+    {
+        if(node == null) return false;
+
+        boolean leftHasTarget = containsTarget(node.left, p, q);
+        boolean rightHasTarget = containsTarget(node.right, p, q);
+        boolean selfIsTarget = node == p || node == q;
+        //if the value of node == p or q and evaluates to true, then selfIsTarget evalutes to true. if both eval to false, then its false
+
+        //two signals mean both targets meet at this node
+        if((leftHasTarget && rightHasTarget) || (selfIsTarget && (leftHasTarget || rightHasTarget)))
+            lca = node;
+
+        //tell the parent whether this subtree contains a target
+        return selfIsTarget || leftHasTarget || rightHasTarget;
+    }
+}
+/*logic problem thinking: 
+we need a node that stores the LCA node and we need to set it to something
+at the beginning. set it to null. then have another function that actually does
+the stuff. send the root, p, q to that function. if the null is empty return null as
+there's nothing to check. otherwise, go left, and go right. once you hit a node that's null,
+you backtrack and see if the current node is equal to either p or q. save the result otherwise.
+then we check against 2 conditions. if both left and right contain either p or q, then LCA has already been found. 
+Or, if current node (self) is either p or q, and either left or right is either p or q, then LCA has been found.
+when either is true, set lca = node. regardless of all that, we return either self, left, right to the parent call,
+and the point of that is to see if the child node (once we're at the parent) is true/false. if false, then the child, nor 
+its children have p or q. if true, then either of them has p or q */
