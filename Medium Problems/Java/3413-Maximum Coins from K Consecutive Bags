@@ -1,0 +1,68 @@
+class Solution {
+    public long maximumCoins(int[][] coins, int k) {
+        
+        Arrays.sort(coins, (a,b) -> Integer.compare(a[0], b[0]));
+
+        long best = 0; //Best score from any window we've tried
+        long total = 0;//sum of the whole rows we are tracking
+        int first = 0;//index of the leftmost row in total
+
+        //try a window ending at each row's right endpoint 
+        for(int i = 0; i < coins.length; i++)
+        {
+            long end = coins[i][1];
+            long start = end - k + 1;//exactly k bag positions
+            total += intervalCoins(coins[i]);
+
+            //drop whole rows whose last bag is before start
+            while(coins[first][1] < start)
+            {
+                total -= intervalCoins(coins[first]);
+                //just subtracts the total coin value of the row that doesn't exist within window
+                first++;
+            }
+
+            //count the bags in the first row that are before start
+            long extraBags = Math.max(0L, start - coins[first][0]);//calculates how many extrabags are sticking out of the window
+            long collected = total - extraBags * coins[first][2];//calculates the total coins collected, when taking the total - the worth of the extra bags
+            best = Math.max(best, collected);//takes the max when compared to what we currently have and best recorded
+        }
+
+        total = 0;
+        int last = coins.length - 1;//index of the rightmost row in total
+
+        //try a window starting at each row's left endpoint
+        for(int i = coins.length-1; i >= 0; i--)
+        {
+            long start = coins[i][0];
+            long end = start + k - 1;//exactly k bag positions.
+
+            total += intervalCoins(coins[i]);
+
+            //drop whole rows whose first bag is after end
+            while(coins[last][0] > end)
+            {
+                total -= intervalCoins(coins[last]);
+                last--;
+            }
+
+            //count the bags in the last row that are after end
+            long extraBags = Math.max(0L, coins[last][1] - end);
+            long collected = total - extraBags * coins[last][2];
+            best = Math.max(best, collected);
+        }
+        return best;
+
+    }
+
+    private long intervalCoins(int[] row)
+    {
+        return (row[1] - row[0] + 1L) * row[2];
+    }
+}
+/*problem logic thinking: 
+
+From getgo we decide that we're goin to look at each row, to handle this problem most optimally. Given that its a sliding window problem, if we can sort the array, we should do that. Big clue is that all the bags in the range are of same value, meaning we should "combine" that information. We do this by taking total number of bags in range and multiplying it by the value of each bag: end - start + 1(long) * coinValue. For each row i we need to place the window. We use right endpoint as end, then do end - k + 1 to find the full current row and we add that to total (the running total). Then we remove rows that are completely outside the window. If a row's endpoint is smaller than start, the whole row is outside the window, so we subtract it and advance first. We use a while lopp because several rows might need to go. An endpoint equal to start stays because that bag is inside the window. Then we trim any partial overlap. Once the while stops, only the first remaining row can extend left of start. If that row starats at 1 adn the window starts at 3, then 3-1=2 bags that stick out (of the window). Multiply those 2 bags by their coins per bag and subtract that amount from the scoe for this window. Keep total tracking whole rows. Then we mirror the first loop. For windows that start at a row's left endpoint, scan right to left. last now points tothe rightmost row still in total. Drop rows that start after the window ends, then trim any bags from the last remaining row that extend past end. 
+
+The 2nd pass (starting at left endpoint) is necessary because sometimes the best window ends in the middle of a row. So for that loop, the logic is mirrored because the partial row is on the opposite side. Also, the reason we keep a total sum, is because that allows us to keep track of the values of bags that belong to other rows we might not be currently looking at. Otherwise without that sum it'd be harder when certain window's spill into multiple rows (since we're only technically looking at 1 row at a time while still keeping the whole range in mind). 
+*/
