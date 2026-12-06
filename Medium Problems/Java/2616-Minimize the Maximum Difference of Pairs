@@ -1,0 +1,50 @@
+class Solution {
+    public int minimizeMax(int[] nums, int p) {
+        Arrays.sort(nums);
+        //low and high are bounds on how low/high the answer can be when it comes to the difference in pairs
+        int low = 0;//absolute difference can't be negative
+        int high = nums[nums.length - 1] - nums[0];//high = max - min because that's the largest difference any pair in the array can have. 
+
+        //BS, close to the smallest possible difference between pairs should be mid of all possible differences
+        while(low < high)
+        {
+            int mid = low + (high - low) / 2;
+            //mid is the "limit" for the min differnce in pairs. if its "too strict" aka we can't find p pairs within it, then we move it by recalculate mid
+            if(canMakePairs(nums, p, mid))
+            {
+                //if p pairs found, there could be smaller pairs that work, so search for the smaller possibilities
+                high = mid;
+            }
+            else
+            {
+                //p pairs not found, likely need to look at the right side of the array
+                low = mid + 1;
+            }
+            
+        }
+        return high;
+
+    }
+
+    private boolean canMakePairs(int[] nums, int p, int limit)
+    {
+        int i = 0; 
+        int pairs = 0;
+        while(pairs < p && i + 1 < nums.length)
+        {
+            //while we haven't find p pairs, and current pos + 1 doesn't exceed array len
+            if(nums[i+1] - nums[i] <= limit)
+            {
+                //if value of (current pos + 1) - current <= limit, do it this way to get abs val
+                pairs++;//we found another valid pair, account for that
+                i+=2;//indices can't be reused, and 2 just got used, so yeah
+            }
+            else
+            {
+                i++;//no valid pair found, skip to the next idx
+            }
+        }
+        return pairs == p;//if p reached, return true, otherwise return false
+    }
+}
+/*problem logic thinking: the problem asks: what's the smallest difference limit that lets me make p pairs without reusing any index? you're given an array with conditions that give sliding window vibes, with a p that you need to search for. big indicator for BS. since finding the differences between numbers matters and order to some extend does too (regarding if indexes can be used or not), sort the array first. your low and high have to do with the values in the array, so they represent possible answer ranges, not indexes. low is the lowest difference between pairs, high is the biggest. low cannot be less than 0 (doesn't make logical sense for it be <0) and high is found by doing val of last idx - val of first idx. in classic BS fashion, need while(low < high) as if they cross logic is no longer valid. within the loop, you have mid = low + (high - low) / 2. From here you need to find out if pairs can be found or not. If so, then there's always pairs that could yield a lower min difference, so have high = mid, to decrease your search. Otherwise, you need to expand your search so low = mid + 1. In this case, "expand/decrease search" is taken literally. The if condition is a call to a helper function that attempts to find the pairs, and return whether p pairs were found or not (true/false). within that helper function, you have i = 0, to make sure your search always starts at the beginning of the array. set pairs to 0 within that function, as remember, we need to find p pairs were min difference is valid for, if that min difference is not valid for p pairs, its not valid at all. so in the helper, you have a while loop that keeps going while(pairs < p && i + 1 < nums.length). no point in continuing if we found p pairs already or if i + 1 goes out of bounds. then have if that checks if nums[i+1] - nums[i] <= limit.  limit is the mid of the main function. if its <=, we found a valid pair, and since idx's can't be reused, move i twice (i+=2). otherwise, not valid pair, keep searching but move the idx (i++). at the end of the loop, return pairs == p, which will either be true or false. back at the main function, continue with the while loop until low cross high. then return high, as throughout the loops, high will return the min diff possible that is the diff between p pairs. */
