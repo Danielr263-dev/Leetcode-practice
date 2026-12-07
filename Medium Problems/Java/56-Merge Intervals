@@ -1,0 +1,38 @@
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, (a,b) -> Integer.compare(a[0], b[0]));//order of the values matters, so sort the array
+        List<int[]> merged = new ArrayList<>();//store intervals once we're done merging them
+        int currentStart = intervals[0][0];//start with the first interval as the one we're building
+        int currentEnd = intervals[0][1];
+
+        for(int i = 1; i < intervals.length; i++)
+        {
+            //start at idx 1 since idx 0 is already in the current interval
+            int nextStart = intervals[i][0];
+            int nextEnd = intervals[i][1];
+            
+            if(nextStart <= currentEnd)
+            {
+                //if next interval overlaps or touches current one, keep farther end in case one interval contains the other
+                currentEnd = Math.max(currentEnd, nextEnd);
+            }
+            else
+            {
+                //the next interval starts after the current one ends. since the rows are sorted by start, we can save this range
+                merged.add(new int[] {currentStart, currentEnd});
+
+                //start building a new interval from this row.
+                currentStart = nextStart;
+                currentEnd = nextEnd;
+            }
+        }
+
+        //the last interval is still in the variables so save that too
+        merged.add(new int[] {currentStart, currentEnd});
+
+        //convert list of int[] rows into required int[][]
+        return merged.toArray(new int[merged.size()][]);
+        
+    }
+}
+/*problem logic thinking: very easy to follow tbh. just compare intervals[i][start] against intervals[i-1][end] and see if its <= and if so, merged the 2 together by whichever of the 2's max is biggest. then return the new list that contains the merged arrays. */
