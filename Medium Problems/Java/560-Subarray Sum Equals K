@@ -1,0 +1,19 @@
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        HashMap<Integer, Integer> frequencies = new HashMap<>();//maps running sum to number of timves we've seen each element
+        frequencies.put(0,1);//running sum before reading any elements
+        int sum = 0;
+        int total = 0;
+
+        for(int num : nums)
+        {
+            sum += num;//adds current number to running sum
+            total += frequencies.getOrDefault(sum - k, 0);//finds how many earlier running sums that get to exactly k. if the result doesn't appear, we get 0.
+
+            frequencies.put(sum, frequencies.getOrDefault(sum, 0) + 1);//records current sum so future iters can use it.
+        }
+        return total;
+        
+    }
+}
+/*problem logic thinking: question to ask: at each index can you use what you've added up to figure out which start works? sum keeps the running total and frequencies is to remember how many times each earlier total appeared. we start the map at 0 occuring once, because there's one place where we've read 0 elements, before the array starts. that then gives us a way to count subarrays that start at idx 0. Inside the loop, sum +=num brings the current element into the running total. now we need to know how many subarrays ending right here sum to k. In [1,1,1] with k = 2, when the last idx is reached, sum is 3, and so we need to remove a prefix that adds up to 1 because 3 - 1 = 2. that's why getOrDefault looks up sum - k, it looks up 1 and returns how many times we saw that prefix sum. we saw it once, right after the first element, so we add 1 total. Then, put records the current sum for future iterations. we do the lookup first because the prefix we subtract has to end before the current index. when the loop finishes, total is the number of matches we counted across all ending indices. */
