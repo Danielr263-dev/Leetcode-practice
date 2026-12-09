@@ -1,0 +1,60 @@
+class Solution {
+    public String minWindow(String s, String t) {
+
+        if(t.isEmpty() || t.length() > s.length()) return "";//can't return substring of s that has all of t if t > s, and if t is empty, substring of s that contains all of t is just ""
+
+        Map<Character, Integer> need = new HashMap<>();//count how many copies of each char t requires
+
+        for(int i = 0; i < t.length(); i++)
+        {
+            char c = t.charAt(i);
+            need.put(c, need.getOrDefault(c, 0) + 1);
+        }
+        //filling need hashmap with t and how many times each char appears for comparison purposes
+
+        Map<Character, Integer> window = new HashMap<>();//keeps record of the current substring we're dealing with, so that we can see if it contains the chars and vals per char needed
+
+        int required = need.size();//each val corresponding to char represents a checkpoint, once all checkpoints are hit, now we should do the comparison to see if window contains the substring
+        int satisfied = 0;
+        int left = 0;
+        int bestStart = 0;//start of the shortest valid window we'll find thus far
+        int bestLength = Integer.MAX_VALUE;
+
+        for(int right = 0; right < s.length(); right++)
+        {
+            char currentChar = s.charAt(right);//to hold current character we're looking at
+            int newCount = window.getOrDefault(currentChar, 0) + 1;
+            window.put(currentChar, newCount);
+            //whole purpose of these 2 is to get current count of current char, add to it if it already exists, or default to 0 if not, then add it back to window to update its count
+
+            //increment only when this char first reaches its requirement
+            if(newCount == need.getOrDefault(currentChar, 0)) satisfied++;
+            //checking need, so its possible currentChar doesn't exist within it, so this is just to make sure if it doesn't default to 0, or bring its value if it does
+
+            //keep shrinking for as long as the window contains all of t
+            while(satisfied == required)
+            {
+                int length = right - left + 1;
+                if(length < bestLength)
+                {
+                    bestStart = left;
+                    bestLength = length;
+                }
+
+                char outgoing = s.charAt(left);
+                int oldCount = window.get(outgoing);
+
+                //if we had exactly enough, removing one makes us short
+                if(oldCount == need.getOrDefault(outgoing, 0)) satisfied--;
+
+                window.put(outgoing, oldCount - 1);//updating the char's value that we'll be removing once we move the left pointer by 1
+                left++;
+            }
+        }
+        if(bestLength == Integer.MAX_VALUE) return "";//if s doesn't have a substring that contains all of t, and we finished going through the entire s string, return ""
+
+        //string.substring takes an exclusive ending index
+        return s.substring(bestStart, bestStart + bestLength);//javae includes start idx and stops right before end idx, basically [), where start is inclusive, end is exclusive
+    }
+}
+//for a "hard" lc, this one made a lot of sense and was easier to grasp than many prior
